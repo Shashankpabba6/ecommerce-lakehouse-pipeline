@@ -1,0 +1,21 @@
+paths:
+  landing: data/landing
+  bronze: data/lake/bronze
+  exports: data/lake/gold
+  warehouse: data/warehouse.duckdb
+  state: data/state.json
+
+generator:
+  seed: 42
+  n_customers: 1500
+  n_products: 120
+  orders_per_day: 350
+  sessions_per_day: 1200
+  dirty_rate: 0.02        # share of rows that get duplicated / malformed on purpose
+
+sessionization:
+  inactivity_minutes: 30
+
+runner:
+  max_retries: 2
+  retry_delay_seconds: 1
