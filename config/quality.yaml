@@ -1,0 +1,18 @@
+# Data quality contract for silver + gold.
+# severity: error -> pipeline stops, warn -> logged only
+checks:
+  - {table: silver.orders, check: not_null, column: order_id, severity: error}
+  - {table: silver.orders, check: unique, column: order_id, severity: error}
+  - {table: silver.orders, check: accepted_values, column: status, values: [placed, shipped, delivered, cancelled, returned], severity: error}
+  - {table: silver.orders, check: not_null, column: customer_id, severity: error}
+  - {table: silver.order_items, check: unique, column: [order_id, line_no], severity: error}
+  - {table: silver.order_items, check: range, column: unit_price, min: 0, max: 100000, severity: error}
+  - {table: silver.order_items, check: relationship, column: order_id, to_table: silver.orders, to_column: order_id, severity: warn}
+  - {table: silver.customers, check: unique, column: [customer_id, valid_from], severity: error}
+  - {table: silver.customers, check: custom_sql, name: one_current_row_per_customer, severity: error,
+     sql: "select customer_id from silver.customers where is_current group by 1 having count(*) > 1"}
+  - {table: silver.events, check: unique, column: event_id, severity: error}
+  - {table: silver.events, check: accepted_values, column: event_type, values: [page_view, add_to_cart, begin_checkout, purchase], severity: warn}
+  - {table: gold.fct_orders, check: not_null, column: customer_sk, severity: warn}
+  - {table: gold.fct_orders, check: range, column: net_revenue, min: -100000, max: 1000000, severity: error}
+  - {table: gold.daily_kpis, check: row_count, min: 1, severity: error}
