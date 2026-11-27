@@ -32,8 +32,11 @@ select
     coalesce(s.sessions, 0)                                              as sessions,
     round(s.converted_sessions / nullif(s.sessions, 0), 4)               as session_conversion_rate,
     round(1 - s.converted_sessions / nullif(s.cart_sessions, 0), 4)      as cart_abandonment_rate,
-    round(sum(coalesce(o.net_revenue, 0)) over (order by coalesce(o.day, s.day)
-          rows between 6 preceding and current row) / 7, 2)              as net_revenue_7d_avg
+    round(avg(coalesce(o.net_revenue, 0)) over (order by coalesce(o.day, s.day)
+          rows between 6 preceding and current row), 2)                  as net_revenue_7d_avg
 from o
 full outer join s on o.day = s.day
+-- late / spill-over events can create session-only days at the edges; keep the order window
+where coalesce(o.day, s.day) between (select min(order_date) from gold.fct_orders)
+                                 and (select max(order_date) from gold.fct_orders)
 order by 1;

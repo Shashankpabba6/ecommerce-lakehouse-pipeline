@@ -160,7 +160,7 @@ def _simulate_day(st: SimState, day: date, cfg: dict) -> dict[str, object]:
             o["status"] = STATUS_FLOW[o["_stage"]]
             o["updated_at"] = _ts(rng, day).isoformat(sep=" ")
             orders.append({k: v for k, v in o.items() if not k.startswith("_")})
-        elif o["_stage"] == 2 and rng.random() < 0.03:
+        elif o["_stage"] == 2 and rng.random() < 0.004:
             o["status"] = "returned"
             o["updated_at"] = _ts(rng, day).isoformat(sep=" ")
             orders.append({k: v for k, v in o.items() if not k.startswith("_")})
